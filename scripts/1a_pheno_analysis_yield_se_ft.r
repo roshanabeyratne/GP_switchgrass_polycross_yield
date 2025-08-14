@@ -49,73 +49,133 @@ dim(disease_db)
 str(disease_db)
 
 combined_db = merge(yield_db, disease_db, by = c('Year', 'Location', 'FID', 'Rep'), all = TRUE)
-combined_db = combined_db %>% dplyr::select(Year, Location, Rep, Row, Range, FID, Family:FS_C) %>% mutate(Rep = str_replace(Rep, "Rep", ''))
+combined_db = combined_db %>% 
+dplyr::select(Year, Location, Rep, Row, Range, FID, UniqueID, Family:FS_C) %>% mutate(Rep = str_replace(Rep, "Rep", ''))
 
 colnames(combined_db)
 combined_db %>% head()
 write.csv(combined_db, file = './GP_switchgrass_polycross_yield/data/curated_combined_data_GP.csv')
 
-
-
-
-
-
-
-
-
-
-
-
 # ^^^ SE_JD (Spring emergence Julian date)
 # FT_JD (Flowering time Julian date)
 
 # How many year, location, Rep information is available?
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
+combined_db %>%
 dplyr::select(Year, Location, Rep) %>% 
 distinct() %>% 
 arrange(Year, Location)
 
-head(pheno_meta$UTK_IHF_TIFT_Yield_Raw )
-
-pheno_meta$UTK_IHF_TIFT_Yield_Raw  %>% 
+combined_db  %>% 
 filter(Location == 'Athens') %>%
 filter(UniqueID == 'A-1-1-1')
 
-
-
+colnames(combined_db)
 
 # For each of the 16 entries, need to figure out the layout of the plots
 
 options(repr.plot.width = 10, repr.plot.height = 10)
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
+
+combined_db %>%
+filter(!is.na(SE)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "SE") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(FT)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "FT") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
 filter(!is.na(Yield)) %>%
-mutate(Range = as.numeric(str_replace(Range, "R.*ge", '')),
-      Row = as.numeric(str_replace(Row, 'Row', ''))) %>%
 ggplot(aes(x = Row, y = Range)) +
 geom_point() + 
 labs(title = "Yield") +
 facet_grid(Year ~ Location) +
 theme_bw()
 
-options(repr.plot.width = 10, repr.plot.height = 10)
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
-filter(!is.na(SE_JD)) %>%
-mutate(Range = as.numeric(str_replace(Range, "R.*ge", '')),
-      Row = as.numeric(str_replace(Row, 'Row', ''))) %>%
+combined_db %>%
+filter(!is.na(Perimeter)) %>%
 ggplot(aes(x = Row, y = Range)) +
-geom_point(color = 'darkgreen') + 
-labs(title = "Spring emergence") +
+geom_point() + 
+labs(title = "Perimeter") +
 facet_grid(Year ~ Location) +
 theme_bw()
 
-options(repr.plot.width = 10, repr.plot.height = 10)
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
-filter(!is.na(FT_JD)) %>%
-mutate(Range = as.numeric(str_replace(Range, "R.*ge", '')),
-      Row = as.numeric(str_replace(Row, 'Row', ''))) %>%
+combined_db %>%
+filter(!is.na(HtTip_cm)) %>%
 ggplot(aes(x = Row, y = Range)) +
-geom_point(color = 'orange') + 
-labs(title = "Flowering Time") +
+geom_point() + 
+labs(title = "HtTip_cm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(HtFlag_cm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "HtFlag_cm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(FlgLen_cm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "FlgLen_cm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(FlgWid_mm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "FlgWid_mm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(TillDia1_mm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "TillDia1_mm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(TillDia2_mm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "TillDia2_mm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(TillDia3_mm)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "TillDia3_mm") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(Avg_Till_dia)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "Avg_Till_dia") +
+facet_grid(Year ~ Location) +
+theme_bw()
+
+combined_db %>%
+filter(!is.na(Lodging_0_100)) %>%
+ggplot(aes(x = Row, y = Range)) +
+geom_point() + 
+labs(title = "Lodging_0_100") +
 facet_grid(Year ~ Location) +
 theme_bw()
 
@@ -123,60 +183,50 @@ library(ggplot2)
 library(dplyr)
 library(stringr)
 library(viridis)
+
 options(repr.plot.width = 10, repr.plot.height = 10)
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
-  filter(!is.na(Yield)) %>%
-  mutate(
-    Range = as.numeric(str_replace(Range, "R.*ge", "")),
-    Row = as.numeric(str_replace(Row, "Row", "")),
-    Yield = as.numeric(Yield)
-  ) %>%
-  ggplot(aes(x = Row, y = Range, z = Yield)) +
-  stat_summary_2d(fun = mean, bins = 30, aes(fill = after_stat(value))) +
-  scale_fill_viridis_c() +
-  facet_grid(Year ~ Location) +
-  labs(title = "Binned Smoothed Yield", fill = "Mean Yield") +
-  theme_bw()
 
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
-  filter(!is.na(SE_JD)) %>%
-  mutate(
-    Range = as.numeric(str_replace(Range, "R.*ge", "")),
-    Row = as.numeric(str_replace(Row, "Row", "")),
-    Yield = as.numeric(SE_JD)
-  ) %>%
-  ggplot(aes(x = Row, y = Range, z = SE_JD)) +
-  stat_summary_2d(fun = mean, bins = 30, aes(fill = after_stat(value))) +
-  scale_fill_viridis_c() +
-  facet_grid(Year ~ Location) +
-  labs(title = "Binned Smoothed SE_JD", fill = "Mean SE_JD") +
-  theme_bw()
+combined_db %>%
+filter(!is.na(Yield)) %>%
+ggplot(aes(x = Row, y = Range, z = Yield)) +
+stat_summary_2d(fun = mean, bins = 30, aes(fill = after_stat(value))) +
+scale_fill_viridis_c() +
+facet_grid(Year ~ Location) +
+labs(title = "Binned Smoothed Yield") +
+theme_bw()
 
-pheno_meta$UTK_IHF_TIFT_Yield_Raw %>%
-  filter(!is.na(FT_JD)) %>%
-  mutate(
-    Range = as.numeric(str_replace(Range, "R.*ge", "")),
-    Row = as.numeric(str_replace(Row, "Row", "")),
-    Yield = as.numeric(FT_JD)
-  ) %>%
-  ggplot(aes(x = Row, y = Range, z = FT_JD)) +
-  stat_summary_2d(fun = mean, bins = 30, aes(fill = after_stat(value))) +
-  scale_fill_viridis_c() +
-  facet_grid(Year ~ Location) +
-  labs(title = "Binned Smoothed FT_JD", fill = "Mean FT_JD") +
-  theme_bw()
+# ^^^ Do the same plots for the other traits.
 
-dim(pheno_meta$UTK_IHF_TIFT_Yield_Raw)
+str(combined_db)
 
-# pheno %>% filter(Uniq_trait == 'Tifton_Yield_2024') %>% pull(Range) %>% max()
-# pheno %>% filter(Uniq_trait == 'UTK_Yield_2024') %>% pull(Range) %>% max()
-# pheno %>% filter(Uniq_trait == 'Athens_Yield_2024') %>% pull(Range) %>% max()
+d_row = 1
+d_range = 1
+# Change the above if the between row and betwee range distance is different
 
-# pheno %>% filter(Uniq_trait == 'Tifton_Yield_2024') %>% pull(Row) %>% max()
-# pheno %>% filter(Uniq_trait == 'UTK_Yield_2024') %>% pull(Row) %>% max()
-# pheno %>% filter(Uniq_trait == 'Athens_Yield_2024') %>% pull(Row) %>% max()
-# # ^^^ Following are then number of rows and ranges for each plantation
-# # Tifton (50,32), Athens(40, 40), UTK(40, 40)
+pheno = combined_db %>% 
+mutate(across(SE:Lodging_0_100, ~ as.numeric(.))) %>%
+mutate(COORD_X = Row * d_row,
+       COORD_Y = Range * d_range) %>%
+pivot_longer(
+    cols = SE:Lodging_0_100,
+    names_to = 'Trait',
+    values_to = 'Trait_value') %>% 
+mutate(Uniq_trait = paste0(Location, '_', Trait, '_', Year)) 
+
+dim(pheno)
+head(pheno)
+
+dim(combined_db)[1] * 13
+
+pheno %>% filter(Uniq_trait == 'Tifton_Yield_2024') %>% pull(Range) %>% max()
+pheno %>% filter(Uniq_trait == 'UTK_Yield_2024') %>% pull(Range) %>% max()
+pheno %>% filter(Uniq_trait == 'Athens_Yield_2024') %>% pull(Range) %>% max()
+
+pheno %>% filter(Uniq_trait == 'Tifton_Yield_2024') %>% pull(Row) %>% max()
+pheno %>% filter(Uniq_trait == 'UTK_Yield_2024') %>% pull(Row) %>% max()
+pheno %>% filter(Uniq_trait == 'Athens_Yield_2024') %>% pull(Row) %>% max()
+# ^^^ Following are then number of rows and ranges for each plantation
+# Tifton (50,32), Athens(40, 40), UTK(40, 40)
 
 # Total number of observations if there aren't missing values
 (50*32) + (40*40) + (40*40)
@@ -187,146 +237,83 @@ dim(pheno_meta$UTK_IHF_TIFT_Yield_Raw)
 # into three traits
 (((50*32) *3) + ((40*40) * 3) + ((40*40) * 2)) * 3
 
-d_row = 1
-d_range = 1
-# Change the above if the between row and betwee range distance is different
-
-pheno = pheno_meta$UTK_IHF_TIFT_Yield_Raw %>% 
-mutate(
-    Range = as.numeric(str_replace(Range, "R.*ge", "")),
-    Row = as.numeric(str_replace(Row, "Row", "")),
-    Yield = as.numeric(Yield)) %>%
-mutate(COORD_X = Row * d_row,
-       COORD_Y = Range * d_range) %>%
-pivot_longer(
-    cols = c(SE_JD, FT_JD, Yield),
-    names_to = 'Trait',
-    values_to = 'Trait_value') %>% 
-mutate(Uniq_trait = paste0(Location, '_', Trait, '_', Year)) %>% 
-filter(!is.na(Trait_value)) # removing NA values
-
-dim(pheno)
-head(pheno)
-
 # Need to clarify what these notes mean and then corrrect if required
 pheno %>% filter(!is.na(Notes)) %>% dim
 pheno %>% filter(!is.na(Notes)) %>% pull(Notes) %>% unique()
 pheno %>% filter(Notes == 'Late flowered') 
 
-# ##### OUTLIER ANALYSIS
-# # Here I am removing outliers based on 6*MADs 
-# remove_outliers_mad <- function(x, threshold = 6) {
-#   med <- median(x, na.rm = TRUE)
-#   mad_value <- mad(x, constant = 1, na.rm = TRUE)
-#   x[abs(x - med) > threshold * mad_value] <- NA  # Replace outliers with NA
-#   return(x)
-# }
+##### OUTLIER ANALYSIS
+# Here I am removing outliers based on 6*MADs 
+remove_outliers_mad <- function(x, threshold = 6) {
+  med <- median(x, na.rm = TRUE)
+  mad_value <- mad(x, constant = 1, na.rm = TRUE)
+  x[abs(x - med) > threshold * mad_value] <- NA  # Replace outliers with NA
+  return(x)
+}
 
-# pheno = pheno %>% 
-# group_by(Uniq_trait) %>%
-# mutate(Trait_value_MADS = remove_outliers_mad(Trait_value)) %>%
-# ungroup()
+pheno_db = pheno %>% 
+filter(!is.na(Trait_value)) %>%
+group_by(Uniq_trait) %>%
+mutate(Trait_value_MADS = remove_outliers_mad(Trait_value)) %>%
+ungroup()
 
-# head(pheno)
+head(pheno_db)
 
-# pheno_long <- pheno %>%
-# select(Uniq_trait, Trait_value, Trait_value_MADS) %>%
-# pivot_longer(cols = c(Trait_value, Trait_value_MADS),
-#              names_to = "Type",
-#              values_to = "Value")
+pheno_long <- pheno_db %>%
+select(Uniq_trait, Trait_value, Trait_value_MADS) %>%
+pivot_longer(cols = c(Trait_value, Trait_value_MADS),
+             names_to = "Type",
+             values_to = "Value")
 
-# # options(repr.plot.width = 20, repr.plot.height = 20)
-# # ggplot(pheno_long, aes(x = Value, fill = Type, color = Type)) +
-# #   geom_histogram(position = "identity", alpha = 0.2, bins = 30) +
-# #   facet_wrap(~ Uniq_trait, scales = "free") +
-# #   scale_fill_manual(values = c("Trait_value" = "yellow", "Trait_value_MADS" = "blue")) +
-# #   # scale_color_manual(values = c("Trait_value" = "yellow", "Trait_value_MADS" = "blue")) +
-# #   labs(
-# #     title = "Trait Value Distributions Before and After MAD Filtering",
-# #     x = "Trait Value",
-# #     y = "Frequency",
-# #     fill = "Type",
-# #     color = "Type"
-# #   ) +
-# #   theme_minimal() +
-# #   theme(
-# #     strip.text = element_text(size = 10),
-# #     axis.text = element_text(size = 8),
-# #     legend.position = "bottom"
-# #   )
+options(repr.plot.width = 30, repr.plot.height = 30)
+ggplot(pheno_long, aes(x = Value, fill = Type, color = Type)) +
+  geom_histogram(position = "identity", alpha = 0.2, bins = 30) +
+  facet_wrap(~ Uniq_trait, scales = "free") +
+  scale_fill_manual(values = c("Trait_value" = "yellow", "Trait_value_MADS" = "blue")) +
+  # scale_color_manual(values = c("Trait_value" = "yellow", "Trait_value_MADS" = "blue")) +
+  labs(
+    title = "Trait Value Distributions Before and After MAD Filtering",
+    x = "Trait Value",
+    y = "Frequency",
+    fill = "Type",
+    color = "Type"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 10),
+    axis.text = element_text(size = 8),
+    legend.position = "bottom"
+  )
 
-# options(repr.plot.width = 15, repr.plot.height = 15)
+# checking what the breakdown of observations removed are
+pheno_db %>% 
+filter(is.na(Trait_value_MADS)) %>% 
+group_by(Uniq_trait) %>% 
+summarise(count = n())
 
-# uniq_traits <- unique(pheno_long$Uniq_trait)
-# n <- length(uniq_traits)
-# n_col <- ceiling(sqrt(n))
-# n_row <- ceiling(n / n_col)
+##### OUTLIER ANALYSIS...Contd
+# checking if the four individuals identified as outliers are the same across years
+pheno_db %>% 
+filter(Location == 'Tifton' & Trait == 'Yield') %>% 
+filter(is.na(Trait_value_MADS)) 
 
-# par(mfrow = c(n_row, n_col), mar = c(3, 3, 2, 1), oma = c(4, 4, 5, 1))
+pheno_db %>% 
+filter(Location == 'Tifton' & Trait == 'Yield') %>% 
+filter(is.na(Trait_value_MADS)) %>%
+pull(UniqueID) %>%
+table()
 
-# # Step 3: Loop through each trait and plot histograms
-# for (trait in uniq_traits) {
-#   subset_trait <- subset(pheno_long, Uniq_trait == trait)
-#   x1 <- subset(subset_trait, Type == "Trait_value")$Value
-#   x2 <- subset(subset_trait, Type == "Trait_value_MADS")$Value
-  
-#   # Determine common x-axis range
-#   xlim <- range(c(x1, x2), na.rm = TRUE)
-  
-#   # Histogram bins
-#   hist1 <- hist(x1, breaks = 30, plot = FALSE)
-#   hist2 <- hist(x2, breaks = hist1$breaks, plot = FALSE)
-  
-#   # Plot MAD-filtered first (usually less extreme)
-#   plot(hist2, col = alpha('blue', 0.5), xlim = xlim, main = trait, xlab = "", ylab = "", ylim = range(0, hist1$counts, hist2$counts))
-  
-#   # Overlay original
-#   plot(hist1, col = alpha('yellow', 0.5), add = TRUE)
-# }
+##### OUTLIER ANALYSIS...Contd
+# checking for all yield outliers
+pheno_db %>% 
+filter(Trait == 'Yield') %>% 
+filter(is.na(Trait_value_MADS)) 
 
-# # Step 4: Add shared axis labels and title
-# mtext("Trait Value", side = 1, outer = TRUE, line = 2)
-# mtext("Frequency", side = 2, outer = TRUE, line = 2)
-# mtext("Trait Value Distributions Before and After MAD Filtering", side = 3, outer = TRUE, line = 2)
-
-# # Step 5: Add legend
-# par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
-# plot(0, 0, type = "n", axes = FALSE, xlab = "", ylab = "")
-# legend("bottom", horiz = TRUE,
-#        legend = c("Trait_value (Original)", "Trait_value_MADS (Filtered)"),
-#        fill = c(rgb(1, 1, 0, 0.3), rgb(0, 0, 1, 0.3)),
-#        border = c("orange", "blue"),
-#        cex = 0.8, bty = "n")
-
-# # checking what the breakdown of observations removed are
-# pheno %>% 
-# filter(is.na(Trait_value_MADS)) %>% 
-# group_by(Uniq_trait) %>% 
-# summarise(count = n())
-
-# ##### OUTLIER ANALYSIS...Contd
-# # chesking if the four individuals identifieda as outliers are the same across years
-# pheno %>% 
-# filter(Location == 'Tifton' & Trait == 'Yield') %>% 
-# filter(is.na(Trait_value_MADS)) 
-
-# pheno %>% 
-# filter(Location == 'Tifton' & Trait == 'Yield') %>% 
-# filter(is.na(Trait_value_MADS)) %>%
-# pull(UniqueID) %>%
-# table()
-
-# ##### OUTLIER ANALYSIS...Contd
-# # checking for all yield outliers
-# pheno %>% 
-# filter(Trait == 'Yield') %>% 
-# filter(is.na(Trait_value_MADS)) 
-
-# pheno %>% 
-# filter(Trait == 'Yield') %>% 
-# filter(is.na(Trait_value_MADS)) %>%
-# pull(UniqueID) %>%
-# table()
+pheno_db %>% 
+filter(Trait == 'Yield') %>% 
+filter(is.na(Trait_value_MADS)) %>%
+pull(UniqueID) %>%
+table()
 
 # Based on discussion with Hari, I am applying threshold = 8*MADs only for the yield traits other traits will not be changed 
 remove_outliers_mad <- function(x, threshold = 8) {
@@ -336,22 +323,18 @@ remove_outliers_mad <- function(x, threshold = 8) {
   return(x)
 }
 
-pheno = pheno %>% 
+pheno_db = pheno %>% 
 group_by(Uniq_trait) %>%
 mutate(Trait_value_MADS = if_else(Trait == "Yield", remove_outliers_mad(Trait_value), Trait_value)) %>%
 ungroup()
 
-pheno %>% 
+pheno_db %>% 
 filter(is.na(Trait_value_MADS)) %>% 
 group_by(Uniq_trait) %>% 
 summarise(count = n())
 
 # #^^^none of the Triat_value items are removed with this function.
-pheno %>% filter(is.na(Trait_value_MADS))
-
-pheno %>% 
-filter(!is.na(Trait_value)) %>% 
-dim()
+pheno_db %>% filter(is.na(Trait_value_MADS))
 
 # Checking if Row and Range has any significant contribution
 library(lme4)
