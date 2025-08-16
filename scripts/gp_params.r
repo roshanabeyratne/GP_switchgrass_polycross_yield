@@ -7,7 +7,7 @@
 # parameters for repeated-k-fold cross-validaion
 seed_val = 1918
 tst_frac = 0
-num_reps = 1 # 50 
+num_reps = 1 #  50
 num_folds = 5 
 n_min = 5
 
@@ -61,23 +61,32 @@ GenerateRepeatedCVFolds <- function(idx_vec, num_reps, tst_frac, num_folds, n_mi
 
 
 #### Genomic prediction model
-RunGenomicPredModel <- function(y = y,
-                   MX = MX,
-                   GRM = GRM,
-                   DRM = DRM,
-                   model_name = model_name,
-                   test_idx = test_idx,
-                   save_mod_name = save_mod_name,
-                   num_iters = num_iters,
-                   num_burnin = num_burnin,
-                   num_thin = num_thin) {
-    y_NA = y
-    y_NA[test_idx] = NA
+GenomicPredWithCV <- function(
+    y = y,
+    MX = MX,
+    GRM = GRM,
+    DRM = DRM,
+    CV = TRUE, # Make this false if you need to run without CV
+    model_name = model_name,
+    test_idx = test_idx,
+    save_mod_name = save_mod_name,
+    num_iters = num_iters,
+    num_burnin = num_burnin,
+    num_thin = num_thin) {
+
     
-    if (model_name %in% c('BRR', 'BL', 'BayesA', 'BayesB', 'BayesC')) {
-        
-        eta <- list(geno = list(X=MX, model=model_name, saveEffects=T))
-        
+    y_NA = y
+    if (CV) {
+        y_NA[test_idx] = NA
+    }
+    
+    if (model_name %in% c('BRR', 'BL', 'BayesA', 'BayesB', 'BayesC')) {     
+        eta <- list(add = list(X=MX, model=model_name, saveEffects = TRUE))
+    } else if (model_name == 'GBLUP') {
+        eta <- list(add = list(K = GRM, model = 'RKHS', saveEffects = TRUE)) 
+    } else if (model_name == 'GBLUPD') {
+        eta <- list(add = list(K = GRM, model = 'RKHS', saveEffects = TRUE),
+                    dom = list(K = DRM, model = 'RKHS', saveEffects = TRUE))
     } else {
         stop("Other models have not been developed yet")
     }
@@ -98,12 +107,27 @@ RunGenomicPredModel <- function(y = y,
                   verbose = FALSE,
                   rmExistingFiles = TRUE,
                   groups = NULL)
-    pcc_ = cor(y[test_idx], fit$yHat[test_idx], method = 'pearson')
+    if (CV) {
+        pcc_ = cor(y[test_idx], fit$yHat[test_idx], method = 'pearson')
+    } else {
+        pcc_ = cor(y, fit$yHat, method = 'pearson')
+    }
     gebvs = fit$yHat
     names(gebvs) <- rownames(MX)
+
+    # Estimate SNP-h2 with the BRR model
+    if (model_name == 'GBLUP') {
+        varU=scan(paste0(save_mod_name, 'ETA_add_varU.dat'))
+        varE=scan(paste0(save_mod_name, 'varE.dat'))
+        h2=varU/(varU+varE)
+    } else {
+        h2 = NULL
+    }
+    
     gp_list <- list()
     gp_list[['pcc']] = pcc_
     gp_list[['gebvs']] <- gebvs
+    gp_list[['h2']] <- h2
     return(gp_list)
 }
 ####
