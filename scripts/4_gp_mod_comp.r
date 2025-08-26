@@ -1,7 +1,11 @@
-#### 
-## Check predictive ability improvement with different number of markers
-## RoshanAbeyratne 08162025
-####
+#########################################################################################################
+## Genomic Prediction in a Switchgrass Polycross Population Across Multiple Environments.
+## University of Georgia and Oak Ridge National Laboratory. 
+### Data contributed by Jazib Ali and Samikshya Rijal based on their Ph.D. research projects.
+#### Workfow created for genomic prediction model comparison for all traits
+#### by RoshanAbeyratne 08172025
+#########################################################################################################
+
 
 # Set environment, load libraries and helper-scripts
 rm(list=ls())
@@ -16,10 +20,10 @@ source(paste0(wdir, 'scripts/gp_params.r')) # source the script for ios
 args <- commandArgs(trailingOnly=TRUE)
 rep = as.numeric(args[1])
 ntrait = as.numeric(args[2])
-m_idx = as.numeric(args[3])
+mod_idx = as.numeric(args[3])
 
 # Load phenotype and marker data
-pheno_fn = './data/curated_combined_data_GP_long.csv'
+pheno_fn = './data/inputs/curated_combined_data_GP_long.csv'
 mrkr_fn = "/lustre/orion/syb111/proj-shared/Personal/abeyratnecr/switchgrass/sub_proj/polycross/data/geno/X.RData"
 grm_fn = "./data/geno/Gmatrix.VanRaden.RData"
 drm_fn = "./data/geno/Gmatrix.Vitezica.RData"
@@ -34,12 +38,9 @@ BX = BX + 1
 BX = ceiling(BX)
 
 # define the trait
-trait_names = pheno_db %>% filter(Trait =='Yield') %>% pull(Uniq_trait) %>% unique()
+# trait_names = pheno_db %>% filter(Trait %in% c('Yield', 'SE', 'FT')) %>% pull(Uniq_trait) %>% unique()
+trait_names = pheno_db %>% filter(Trait == 'FT') %>% pull(Uniq_trait) %>% unique()
 trait_name = trait_names[ntrait]
-
-# define the number of markers
-mrkr_subsets = c(1e2, 5e2, 1e3, 2.5e3, 5e3, 2.5e4, 5e4, 1e5)
-markr_num = as.numeric(mrkr_subsets[m_idx])
 
 # subset the phenotype data to a given trait and btain the mean trait value for genets
 trait_pheno <- pheno_db %>%
@@ -59,17 +60,24 @@ shared_genets = intersect(rownames(BX), trait_pheno$id)
 # make order of the genotype & phenotype data the same
 match_bx_idx = match(shared_genets, rownames(BX))
 match_pheno_idx = match(shared_genets, trait_pheno$id)
-BX_ss = BX[match_bx_idx, ]
-trait_pheno_ss = trait_pheno[match_pheno_idx, ]
+match_grm_idx = match(shared_genets, colnames(Gmatrix.VanRaden))
+match_drm_idx = match(shared_genets, colnames(Gmatrix.Vitezica))
 
-# subset the markers
-mod_seed_val = as.numeric((markr_num + (rep*10)))
-set.seed(mod_seed_val)
+BX_ss = BX[match_bx_idx, ]
+# subset the markers to 100k as CP predictive ability plataeus around this marker number for yield
+markr_num = 100000
+set.seed(markr_num)
 subset_idx = sample(1:ncol(BX_ss), markr_num)
 BX_ss = BX_ss[,subset_idx]
 
+trait_pheno_ss = trait_pheno[match_pheno_idx, ]
+GRM = Gmatrix.VanRaden[match_grm_idx, match_grm_idx]
+DRM = Gmatrix.Vitezica[match_drm_idx, match_drm_idx]
+
 # checking whether entries are in the same order
 stopifnot(all(trait_pheno_ss$id == rownames(BX_ss)))
+stopifnot(all(trait_pheno_ss$id == rownames(GRM)))
+stopifnot(all(trait_pheno_ss$id == rownames(DRM)))
 
 # extract the phenotype vector
 y = trait_pheno_ss$mean_trait
@@ -77,16 +85,16 @@ y = trait_pheno_ss$mean_trait
 # create a list with CV folds for all iterations
 fold_list = GenerateRepeatedCVFolds(idx_vec=1:length(y), num_reps=num_reps, tst_frac=tst_frac, num_folds=num_folds, n_min=n_min, seed_val=seed_val)
 
-model_name = model_names[1] # Using BRR as the GP model of choice for this analysis
+model_name = model_names[mod_idx] 
 
 pcc_df = NULL
 for (fold in 1:num_folds) {
-    save_mod_name = paste0('./data/mrkr_subset/mrkrnum_', format(markr_num, scientific = FALSE), '_', model_name, '_', trait_name, '_iter', rep, '_fold', fold, '_')
+    save_mod_name = paste0('./data/mod_comp/', model_name, '_', trait_name, '_iter', rep, '_fold', fold, '_')
     test_idx = fold_list[[rep]][[fold]]$validation
     gp_result = GenomicPredWithCV(y = y,
                               MX = BX_ss,
-                              GRM = NULL,
-                              DRM = NULL,
+                              GRM = GRM,
+                              DRM = DRM,
                               CV = TRUE,  
                               model_name = model_name,
                               test_idx = test_idx,
@@ -96,5 +104,7 @@ for (fold in 1:num_folds) {
                               num_thin = num_thin)
     pcc_df = rbind(pcc_df, c(trait = trait_name, rep = rep, fold = fold, model = model_name, pcc = gp_result$pcc))
 }
-write.csv(pcc_df,  file = paste0('./data/mrkr_subset/mrkrnum_', format(markr_num, scientific = FALSE), '_', model_name, '_', trait_name, '_iter', rep, '.pcc.csv'))
+
+write.csv(pcc_df,  file = paste0('./data/mod_comp/', model_name, '_', trait_name, '_iter', rep, '.pcc.csv'))
 ### END
+#########################################################################################################

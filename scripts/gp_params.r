@@ -7,16 +7,16 @@
 # parameters for repeated-k-fold cross-validaion
 seed_val = 1918
 tst_frac = 0
-num_reps = 1 #  50
+num_reps = 30
 num_folds = 5 
 n_min = 5
 
 
 # parameters for genomic prediction models
 model_names = c('BRR', 'BL', 'BayesA', 'BayesB', 'BayesC', 'GBLUP', 'GBLUPD') # assigns different priors for marker effect variance
-num_iters = 1e2 # 1e4
-num_burnin = 10 # 2.5e3
-num_thin = 2 # 10
+num_iters = 1e4
+num_burnin = 2.5e3 
+num_thin = 10
 
 
 #### K-fold CV funciton.
@@ -113,7 +113,11 @@ GenomicPredWithCV <- function(
         pcc_ = cor(y, fit$yHat, method = 'pearson')
     }
     gebvs = fit$yHat
-    names(gebvs) <- rownames(MX)
+    if (model_name == 'GBLUP') {
+        names(gebvs) <- rownames(GRM)
+    } else {
+        names(gebvs) <- rownames(MX)
+    }
 
     # Estimate SNP-h2 with the BRR model
     if (model_name == 'GBLUP') {

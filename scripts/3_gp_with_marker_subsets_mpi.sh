@@ -33,7 +33,7 @@ do
     do
         for k in $(seq 1 ${m_idx})
         do 
-            echo "Rscript ${wdir_path}/scripts/gp_with_marker_subsets.r ${i} ${j} ${k}"
+            echo "Rscript ${wdir_path}/scripts/3_gp_with_marker_subsets.r ${i} ${j} ${k}"
         done
     done 
 done > ${wdir_path}/scripts/GP_mpi_commands.txt
