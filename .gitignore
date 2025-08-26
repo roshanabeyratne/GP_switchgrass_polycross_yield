@@ -1,2 +1,14 @@
 data/geno/X.RData
 data/tmp/
+data/mod_comp/
+data/gebvs/
+data/mrkr_subset/
+data/IHF_TIFT_UTK_Yield_tps_adjusted.csv
+data/Athens_Tift_All_Traits_Aug11_2025_Corrected.xlsx
+data/Athens_Tift_All_Traits_Aug11_2025.xlsx
+data/GS_combined_data_disease_8_14_25.xlsx
+data/IHF_TIFT_UTK_CombinedData_Raw_May10_2025_Jazib_Sami_May29.xlsx
+data/UTK_RawData_Aug11_2025.xlsx
+scripts/to_delete/
+scripts/pyscript_mpi.py
+scripts/jobber/
